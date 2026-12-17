@@ -26,7 +26,6 @@
       <p>Lo Barnechea</p>
     </div>
     <button type="button" id="botonLetra" class="boton-letra" aria-pressed="false">Aa<span class="visualmente-oculto"> Letra grande</span></button>
-    <button type="button" id="botonSOS" class="boton-sos" aria-haspopup="dialog">SOS<span class="visualmente-oculto"> Llamar a emergencias</span></button>
   </header>
 
   <div class="aviso-seguridad" role="note">
@@ -42,7 +41,7 @@
         <li><span aria-hidden="true">✍️</span> Cuenta qué pasó y la patente.</li>
       </ol>
       <p>El municipio revisa cada reporte con sus cámaras de seguridad antes de tomar cualquier decisión.</p>
-      <p class="mensaje aviso">Esta app <strong>no es para emergencias</strong>. Si hay heridos o peligro, toca el botón rojo <strong>SOS</strong> para llamar.</p>
+      <p class="mensaje aviso">Esta app <strong>no es para emergencias</strong>. Si hay heridos o peligro, llama al <a href="tel:133">133</a> (Carabineros) o al <a href="tel:1405">1405</a> (Seguridad Lo Barnechea).</p>
       <button type="button" id="botonIntro" class="boton principal ancho">Entendido, empezar</button>
     </section>
 
@@ -108,7 +107,7 @@
         <button type="submit" id="botonEnviar" class="boton principal grande ancho">Enviar reporte</button>
         <div id="mensaje" class="mensaje oculto" role="alert"></div>
         <p class="ayuda centrado">Tu reporte solo lo ve el municipio. No se publica.</p>
-        <button type="button" class="boton rojo ancho abrir-emergencia" style="margin-top:12px"><span aria-hidden="true">📞</span> ¿Hay peligro ahora? Llamar a emergencias</button>
+        <p class="linea-emergencia">¿Es una emergencia? Llama al <a href="tel:133">133</a> o al <a href="tel:1405">1405</a>.</p>
       </section>
     </form>
 
@@ -130,37 +129,9 @@
         <p id="confHuella" class="huella"></p>
       </details>
       <button type="button" id="botonOtro" class="boton principal grande ancho">Hacer otro reporte</button>
-      <button type="button" class="boton rojo ancho abrir-emergencia" style="margin-top:10px"><span aria-hidden="true">📞</span> ¿Sigue pasando y hay peligro? Llamar</button>
+      <p class="linea-emergencia">¿Sigue pasando y hay peligro? Llama al <a href="tel:133">133</a> o al <a href="tel:1405">1405</a>.</p>
     </section>
   </main>
-
-  <dialog id="dialogoEmergencia" class="dialogo" aria-labelledby="tituloEmergencia">
-    <h2 id="tituloEmergencia">Llamar a emergencias</h2>
-    <p class="ayuda">Si hay heridos o peligro inmediato, llama primero. Toca un número: el celular te pedirá confirmar antes de llamar.</p>
-    <div class="lista-emergencias">
-      <a class="emergencia" href="tel:133">
-        <span class="emergencia-icono" aria-hidden="true">👮</span>
-        <span class="emergencia-texto"><b>Carabineros</b><small>Robos, accidentes, peligro</small></span>
-        <span class="emergencia-numero">133</span>
-      </a>
-      <a class="emergencia" href="tel:131">
-        <span class="emergencia-icono" aria-hidden="true">🚑</span>
-        <span class="emergencia-texto"><b>Ambulancia (SAMU)</b><small>Emergencias médicas</small></span>
-        <span class="emergencia-numero">131</span>
-      </a>
-      <a class="emergencia" href="tel:132">
-        <span class="emergencia-icono" aria-hidden="true">🚒</span>
-        <span class="emergencia-texto"><b>Bomberos</b><small>Incendios y rescates</small></span>
-        <span class="emergencia-numero">132</span>
-      </a>
-      <a class="emergencia municipal" href="tel:1405">
-        <span class="emergencia-icono" aria-hidden="true">🛡️</span>
-        <span class="emergencia-texto"><b>Seguridad Lo Barnechea</b><small>Central municipal de seguridad</small></span>
-        <span class="emergencia-numero">1405</span>
-      </a>
-    </div>
-    <button type="button" id="cerrarEmergencia" class="boton grande ancho">Cerrar</button>
-  </dialog>
 
   <footer class="pie">
     <p>Prototipo de demostración. Los reportes se guardan solo en este dispositivo y no se envían a ninguna autoridad.</p>

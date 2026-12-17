@@ -22,24 +22,6 @@ const estado = {
 iniciarLetraGrande($('botonLetra'));
 registrarServiceWorker();
 
-// ---------- Emergencias ----------
-// Abre la lista de números (133, 131, 132 y 1405). Cada uno es un enlace tel:,
-// así que el celular siempre pide confirmar antes de llamar.
-const dialogo = $('dialogoEmergencia');
-function abrirEmergencia() {
-  if (typeof dialogo.showModal === 'function') dialogo.showModal();
-  else dialogo.setAttribute('open', '');
-}
-function cerrarEmergencia() {
-  if (typeof dialogo.close === 'function') dialogo.close();
-  else dialogo.removeAttribute('open');
-}
-$('botonSOS').addEventListener('click', abrirEmergencia);
-document.querySelectorAll('.abrir-emergencia').forEach((b) => b.addEventListener('click', abrirEmergencia));
-$('cerrarEmergencia').addEventListener('click', cerrarEmergencia);
-// Tocar fuera de la ventana también la cierra.
-dialogo.addEventListener('click', (e) => { if (e.target === dialogo) cerrarEmergencia(); });
-
 // ---------- Introducción (solo la primera vez) ----------
 try {
   if (!localStorage.getItem(CLAVE_INTRO)) $('intro').classList.remove('oculto');

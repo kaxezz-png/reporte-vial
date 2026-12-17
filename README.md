@@ -26,14 +26,10 @@ Es una app web: se abre desde el navegador en Android, iPhone o computador, sin 
 
 ## Emergencias
 
-La app **no reemplaza una llamada de emergencia**. El botón rojo **SOS**, siempre visible arriba, abre los números para llamar con un toque (el celular pide confirmar antes de llamar):
+La app **no gestiona emergencias**. Solo recuerda los números oficiales, que se pueden tocar para llamar (el celular pide confirmar):
 
-| Servicio | Número |
-| --- | --- |
-| Carabineros | 133 |
-| Ambulancia (SAMU) | 131 |
-| Bomberos | 132 |
-| Seguridad Lo Barnechea (central municipal) | 1405 |
+- **133**: Carabineros
+- **1405**: Seguridad Lo Barnechea
 
 En el panel, el funcionario puede **derivar un caso a la Central 1405** para que Lo Barnechea Seguridad le haga seguimiento.
 
