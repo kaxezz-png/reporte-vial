@@ -68,6 +68,35 @@ header.barra a { color: var(--blanco); font-weight: 600; }
   font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer;
 }
 .boton-letra[aria-pressed="true"] { background: var(--blanco); color: var(--azul); }
+.boton-sos {
+  min-width: 56px; min-height: 48px; border-radius: 12px; padding: 0 10px;
+  border: 2px solid #fff; background: #c62828; color: #fff;
+  font: inherit; font-weight: 800; font-size: 1rem; letter-spacing: 1px; cursor: pointer;
+}
+.boton-sos:active { background: #a31f1f; }
+
+/* ---------- Ventana de emergencias ---------- */
+.dialogo {
+  width: min(520px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto;
+  border: 0; border-radius: 18px; padding: 20px; color: var(--texto);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+.dialogo::backdrop { background: rgba(15, 23, 35, 0.6); }
+.dialogo h2 { margin: 0 0 4px; font-size: 1.3rem; color: #a31f1f; }
+.lista-emergencias { display: grid; gap: 10px; margin: 14px 0; }
+.emergencia {
+  display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 14px;
+  border: 2px solid #e3b4b0; border-radius: 14px; background: #fff6f5;
+  color: var(--texto); text-decoration: none;
+}
+.emergencia:active { background: #fbe1de; }
+.emergencia.municipal { border-color: #b9cbec; background: var(--azul-claro); }
+.emergencia-icono { font-size: 2rem; line-height: 1; flex-shrink: 0; }
+.emergencia-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.emergencia-texto b { font-size: 1.05rem; }
+.emergencia-texto small { color: var(--suave); font-size: 0.88rem; }
+.emergencia-numero { font-size: 1.7rem; font-weight: 800; color: #a31f1f; }
+.emergencia.municipal .emergencia-numero { color: var(--azul-oscuro); }
 
 .aviso-seguridad {
   background: var(--ambar-claro);
@@ -130,6 +159,8 @@ input.patente {
   font-size: 1.4rem; text-align: center; max-width: 260px;
   border: 3px solid #333; border-radius: 8px;
 }
+/* El ejemplo se ve claro y delgado, para que no parezca que ya está escrito. */
+input.patente::placeholder { color: #b3bac4; font-weight: 400; opacity: 1; }
 
 .casilla { display: flex; align-items: center; gap: 10px; font-weight: 500; margin-top: 10px; cursor: pointer; min-height: 44px; }
 .casilla input { width: 24px; height: 24px; accent-color: var(--azul); flex-shrink: 0; }

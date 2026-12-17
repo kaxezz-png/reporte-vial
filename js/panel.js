@@ -175,6 +175,11 @@ function seleccionar(id) {
 
   // Decisión: si el caso ya está cerrado, se muestra quién/cuándo en vez de los botones.
   $('cajaDecision').classList.toggle('oculto', cerrado);
+  const derivado = (r.historial || []).some((h) => h.accion === 'Derivado a la Central 1405');
+  $('botonDerivar').disabled = derivado;
+  $('botonDerivar').innerHTML = derivado
+    ? '<span aria-hidden="true">🛡️</span> Derivado a la Central 1405'
+    : '<span aria-hidden="true">🛡️</span> Derivar a la Central 1405';
   $('impPendiente').textContent = cerrado ? '' : 'Estado: pendiente de revisión por un funcionario municipal.';
   $('casoCerrado').classList.toggle('oculto', !cerrado);
   if (cerrado) {
@@ -245,6 +250,18 @@ function decidir(nuevoEstado) {
 $('campoNota').addEventListener('input', () => {
   $('campoNota').classList.remove('campo-error');
   $('msgDecision').className = 'mensaje oculto';
+});
+// La Central 1405 de Lo Barnechea Seguridad recibe los casos que requieren
+// seguimiento en terreno (por ejemplo, una conducta peligrosa que se repite).
+$('botonDerivar').addEventListener('click', () => {
+  if (!seleccionado) return;
+  const nota = $('campoNota').value;
+  actualizarReporte(seleccionado, {}, {
+    accion: 'Derivado a la Central 1405',
+    detalle: 'Para seguimiento de Lo Barnechea Seguridad',
+  });
+  seleccionar(seleccionado);
+  $('campoNota').value = nota;
 });
 $('botonConfirmar').addEventListener('click', () => decidir('confirmado'));
 $('botonDescartar').addEventListener('click', () => decidir('descartado'));

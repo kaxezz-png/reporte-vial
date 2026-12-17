@@ -24,6 +24,19 @@ Es una app web: se abre desde el navegador en Android, iPhone o computador, sin 
 - Aviso de seguridad: nunca usar el celular mientras se maneja.
 - Se puede reportar sin foto o sin patente, si no se alcanzó a ver.
 
+## Emergencias
+
+La app **no reemplaza una llamada de emergencia**. El botón rojo **SOS**, siempre visible arriba, abre los números para llamar con un toque (el celular pide confirmar antes de llamar):
+
+| Servicio | Número |
+| --- | --- |
+| Carabineros | 133 |
+| Ambulancia (SAMU) | 131 |
+| Bomberos | 132 |
+| Seguridad Lo Barnechea (central municipal) | 1405 |
+
+En el panel, el funcionario puede **derivar un caso a la Central 1405** para que Lo Barnechea Seguridad le haga seguimiento.
+
 ## Qué hace
 
 **App del vecino** (`index.html`)
@@ -67,6 +80,7 @@ js/datos.js            Comuna, cámaras de prueba, tipos de infracción y ejempl
 js/util.js             Distancias, huella SHA-256, fotos, patentes y fechas
 js/ui.js               Letra grande y registro del service worker
 iconos/                Íconos de la app (Android, iPhone y navegador)
+scripts/aplicar-zip.ps1  Aplica una versión nueva y la sube a GitHub (Windows)
 vendor/leaflet         Librería de mapas Leaflet 1.9.4 (licencia BSD-2)
 ```
 
