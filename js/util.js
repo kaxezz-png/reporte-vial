@@ -29,9 +29,9 @@ export async function huellaSHA256(texto) {
   return [...new Uint8Array(resumen)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Reduce la foto a un máximo de 1280 px y la convierte a JPEG,
+// Reduce la foto a un máximo de 1280 px y la convierte a JPEG (también las HEIC del iPhone),
 // para que pese poco y quepa en el almacenamiento del navegador.
-export function comprimirFoto(archivo, maxLado = 1280, calidad = 0.72) {
+export function comprimirFoto(archivo, maxLado = 1280, calidad = 0.7) {
   return new Promise((resolve, reject) => {
     const lector = new FileReader();
     lector.onerror = () => reject(new Error('No se pudo leer la foto'));
@@ -63,31 +63,71 @@ export async function nombreDeCalle(lat, lng) {
     const d = datos.address || {};
     const calle = d.road || d.pedestrian || d.footway || d.neighbourhood || 'Calle sin nombre';
     const numero = d.house_number ? ` ${d.house_number}` : '';
-    const comuna = d.city || d.town || d.suburb || d.municipality || '';
-    return { calle: `${calle}${numero}${comuna ? ', ' + comuna : ''}`, comuna };
+    // En Santiago, OpenStreetMap suele poner "Santiago" como ciudad y la comuna
+    // en otro campo; por eso se busca primero la comuna del piloto.
+    const candidatos = [d.municipality, d.town, d.city_district, d.suburb, d.city].filter(Boolean);
+    const comuna = candidatos.find((v) => /barnechea/i.test(v)) || candidatos[0] || '';
+    const enPiloto = Object.values(d).some((v) => /barnechea/i.test(String(v)));
+    return { calle: `${calle}${numero}${comuna ? ', ' + comuna : ''}`, comuna, enPiloto };
   } catch {
-    return { calle: `Coordenadas ${lat.toFixed(5)}, ${lng.toFixed(5)}`, comuna: '' };
+    return { calle: `Coordenadas ${lat.toFixed(5)}, ${lng.toFixed(5)}`, comuna: '', enPiloto: true };
   }
 }
 
-// Patentes chilenas: formato nuevo (BBBB-12) o antiguo (AB-1234).
+// Patentes chilenas de autos (BBCC-12 y AB-1234) y de motos (BBC-12 y AB-123).
+// Devuelve la patente con guion, o null si no tiene un formato válido.
 export function normalizarPatente(texto) {
   const limpio = texto.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (/^[A-Z]{4}\d{2}$/.test(limpio)) return `${limpio.slice(0, 4)}-${limpio.slice(4)}`;
-  if (/^[A-Z]{2}\d{4}$/.test(limpio)) return `${limpio.slice(0, 2)}-${limpio.slice(2)}`;
-  return null;
+  const m = limpio.match(/^([A-Z]{2,4})(\d{2,4})$/);
+  if (!m) return null;
+  const [, letras, numeros] = m;
+  const valida =
+    (letras.length === 4 && numeros.length === 2) ||
+    (letras.length === 2 && numeros.length === 4) ||
+    (letras.length === 3 && numeros.length === 2) ||
+    (letras.length === 2 && numeros.length === 3);
+  return valida ? `${letras}-${numeros}` : null;
+}
+
+// Agrega el guion mientras la persona escribe, para que no tenga que buscarlo.
+export function formatearPatente(texto) {
+  const limpio = texto.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  const m = limpio.match(/^([A-Z]{2,4})(\d+)$/);
+  return m ? `${m[1]}-${m[2]}` : limpio;
+}
+
+// "hace 5 min", "hace 2 h", "hace 3 días": más fácil de leer que una fecha completa.
+export function tiempoRelativo(iso) {
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (min < 1) return 'recién';
+  if (min < 60) return `hace ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `hace ${h} h`;
+  const d = Math.round(h / 24);
+  return `hace ${d} ${d === 1 ? 'día' : 'días'}`;
+}
+
+// "Hoy a las 05:17" o "Ayer a las 22:40".
+export function fechaAmigable(iso) {
+  const f = new Date(iso);
+  const hoy = new Date();
+  const ayer = new Date(Date.now() - 86400000);
+  const hora = f.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+  if (f.toDateString() === hoy.toDateString()) return `Hoy a las ${hora}`;
+  if (f.toDateString() === ayer.toDateString()) return `Ayer a las ${hora}`;
+  return `${f.toLocaleDateString('es-CL')} a las ${hora}`;
 }
 
 export function formatoFecha(iso) {
   return new Date(iso).toLocaleString('es-CL', {
     day: '2-digit', month: '2-digit', year: 'numeric',
-    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
   });
 }
 
 export function formatoHora(iso, minutos = 0) {
   return new Date(new Date(iso).getTime() + minutos * 60000)
-    .toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+    .toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 export function escaparHTML(texto) {

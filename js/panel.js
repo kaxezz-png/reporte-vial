@@ -1,23 +1,25 @@
 // Panel municipal: el funcionario revisa, contrasta con cámaras y decide.
 
-import { COMUNA, CAMARAS_PRUEBA, RADIO_CAMARAS_M } from './datos.js';
-import { camarasCercanas, huellaSHA256, formatoFecha, formatoHora, escaparHTML } from './util.js';
+import { COMUNA, CAMARAS_PRUEBA, RADIO_CAMARAS_M, SIN_PATENTE } from './datos.js';
+import { camarasCercanas, huellaSHA256, formatoFecha, formatoHora, tiempoRelativo, escaparHTML } from './util.js';
 import { listarReportes, obtenerReporte, actualizarReporte, cargarEjemplos, borrarTodo } from './almacen.js';
+import { iniciarLetraGrande, registrarServiceWorker } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const CLAVE_INICIO = 'reporte-vial.inicializado';
 
-let filtro = 'todos';
+let filtro = 'pendiente';
+let busqueda = '';
 let seleccionado = null;
 
-const ESTADOS = {
-  pendiente: 'Pendiente',
-  confirmado: 'Confirmado',
-  descartado: 'Descartado',
-};
+const ESTADOS = { pendiente: 'Pendiente', confirmado: 'Confirmado', descartado: 'Descartado' };
+
+iniciarLetraGrande($('botonLetra'));
+registrarServiceWorker();
 
 // ---------- Mapa del detalle ----------
-const mapa = L.map('mapaDetalle').setView(COMUNA.centro, COMUNA.zoom);
+// En el celular, un dedo desplaza la página y no el mapa (se mueve con dos dedos).
+const mapa = L.map('mapaDetalle', { dragging: !L.Browser.mobile }).setView(COMUNA.centro, COMUNA.zoom);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; OpenStreetMap',
@@ -36,33 +38,47 @@ async function prepararEjemplos() {
 }
 
 // ---------- Lista ----------
+function reportesVisibles() {
+  const texto = busqueda.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return listarReportes().filter((r) => {
+    if (filtro !== 'todos' && r.estado !== filtro) return false;
+    if (!texto) return true;
+    return `${r.patente}${r.id}`.toUpperCase().replace(/[^A-Z0-9]/g, '').includes(texto);
+  });
+}
+
 function pintarLista() {
   const todos = listarReportes();
   $('numPendientes').textContent = todos.filter((r) => r.estado === 'pendiente').length;
   $('numConfirmados').textContent = todos.filter((r) => r.estado === 'confirmado').length;
   $('numDescartados').textContent = todos.filter((r) => r.estado === 'descartado').length;
 
-  const visibles = filtro === 'todos' ? todos : todos.filter((r) => r.estado === filtro);
+  const visibles = reportesVisibles();
   const cont = $('listaReportes');
   if (visibles.length === 0) {
-    cont.innerHTML = '<div class="vacio">No hay reportes en esta vista.</div>';
+    cont.innerHTML = `<div class="vacio">${busqueda ? 'No hay reportes que coincidan con la búsqueda.' : 'No hay reportes en esta vista.'}</div>`;
     return;
   }
   cont.innerHTML = visibles.map((r) => `
-    <div class="item-reporte ${r.id === seleccionado ? 'seleccionado' : ''}" data-id="${escaparHTML(r.id)}">
-      <div class="titulo">
+    <button type="button" class="item-reporte ${r.id === seleccionado ? 'seleccionado' : ''}" data-id="${escaparHTML(r.id)}"
+            aria-current="${r.id === seleccionado ? 'true' : 'false'}">
+      <span class="titulo">
         <span>${escaparHTML(r.patente)} · ${escaparHTML(r.tipo)}</span>
         <span class="etiqueta ${r.estado}">${ESTADOS[r.estado]}</span>
-      </div>
-      <div class="sub">${escaparHTML(formatoFecha(r.fecha))} · ${escaparHTML(r.calle)}</div>
+      </span>
+      <span class="sub" style="display:block">${escaparHTML(tiempoRelativo(r.fecha))} · ${escaparHTML(r.calle)}</span>
       ${r.ejemplo ? '<span class="etiqueta ejemplo">Ejemplo</span>' : ''}
-    </div>`).join('');
+    </button>`).join('');
 }
 
 $('listaReportes').addEventListener('click', (e) => {
   const item = e.target.closest('.item-reporte');
   if (!item) return;
   seleccionar(item.dataset.id);
+  // En el celular, llevar la vista al detalle elegido.
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    $('detalle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 });
 
 $('filtros').addEventListener('click', (e) => {
@@ -70,6 +86,11 @@ $('filtros').addEventListener('click', (e) => {
   if (!b) return;
   filtro = b.dataset.filtro;
   document.querySelectorAll('#filtros button').forEach((x) => x.classList.toggle('activo', x === b));
+  pintarLista();
+});
+
+$('campoBuscar').addEventListener('input', (e) => {
+  busqueda = e.target.value;
   pintarLista();
 });
 
@@ -83,7 +104,7 @@ function seleccionar(id) {
   $('sinSeleccion').classList.add('oculto');
   $('detalle').classList.remove('oculto');
   $('msgVerificar').className = 'mensaje oculto';
-  $('campoNota').value = r.nota || '';
+  $('msgDecision').className = 'mensaje oculto';
 
   $('detId').textContent = r.id;
   $('detEstado').textContent = ESTADOS[r.estado];
@@ -92,64 +113,79 @@ function seleccionar(id) {
   $('detCalle').textContent = r.calle;
   $('detPrecision').textContent = r.precision ? `GPS ± ${r.precision} m` : 'Marcada en el mapa';
   $('detTipo').textContent = r.tipo;
-  $('detPatente').textContent = r.patente;
+  $('detPatente').textContent = r.patente === SIN_PATENTE
+    ? 'No informada (revisar en la grabación)'
+    : r.patente;
   $('detDescripcion').textContent = r.descripcion || 'Sin descripción.';
+  $('impFecha').textContent = `Generado el ${formatoFecha(new Date().toISOString())}`;
 
   if (r.foto) {
     $('detFoto').src = r.foto;
     $('detFoto').classList.remove('oculto');
     $('detSinFoto').classList.add('oculto');
-    $('botonVerificar').disabled = false;
+    $('botonVerificar').classList.remove('oculto');
   } else {
+    $('detFoto').removeAttribute('src');
     $('detFoto').classList.add('oculto');
     $('detSinFoto').classList.remove('oculto');
-    $('botonVerificar').disabled = true;
+    $('botonVerificar').classList.add('oculto');
   }
   $('detHuella').textContent = r.hash || '—';
+  $('cajaHuella').classList.toggle('oculto', !r.foto);
 
-  // Cámaras dentro del radio (en Azure: consulta PostGIS).
+  // Cámaras dentro del radio (en Azure: consulta PostGIS con ST_DWithin).
   const cercanas = camarasCercanas(r.lat, r.lng);
   const desde = formatoHora(r.fecha, -2);
   const hasta = formatoHora(r.fecha, 2);
   const solicitadas = (r.historial || [])
     .filter((h) => h.accion === 'Grabación solicitada')
     .map((h) => (h.detalle || '').split(',')[0]);
+  const cerrado = r.estado !== 'pendiente';
   $('detCamaras').innerHTML = cercanas.length
     ? cercanas.map((c) => {
         const yaPedida = solicitadas.includes(c.id);
         return `
         <li>
           <span><b>${escaparHTML(c.id)}</b> · ${escaparHTML(c.nombre)}<br>
-            <small>${c.distancia} m · ${escaparHTML(c.tipo)} · revisar ${desde} a ${hasta}</small></span>
-          <button type="button" class="boton" data-camara="${escaparHTML(c.id)}" ${yaPedida ? 'disabled' : ''}>${yaPedida ? 'Solicitada' : 'Solicitar'}</button>
+            <small>${c.distancia} m · ${escaparHTML(c.tipo)} · revisar de ${desde} a ${hasta}</small></span>
+          <button type="button" class="boton no-imprimir" data-camara="${escaparHTML(c.id)}" ${yaPedida || cerrado ? 'disabled' : ''}>${yaPedida ? 'Solicitada' : 'Solicitar'}</button>
         </li>`;
       }).join('')
     : `<li>No hay cámaras a menos de ${RADIO_CAMARAS_M} m. Se necesita otra evidencia.</li>`;
 
   // Mapa: punto del reporte, radio de búsqueda y cámaras.
   capa.clearLayers();
-  L.circle([r.lat, r.lng], { radius: RADIO_CAMARAS_M, color: '#1f5fbf', weight: 1, fillOpacity: 0.06 }).addTo(capa);
-  const limites = L.latLng(r.lat, r.lng).toBounds(RADIO_CAMARAS_M * 2);
-  L.circleMarker([r.lat, r.lng], { radius: 9, color: '#1f5fbf', weight: 3, fillOpacity: 0.9 })
-    .bindTooltip('Lugar del reporte').addTo(capa);
+  L.circle([r.lat, r.lng], { radius: RADIO_CAMARAS_M, color: '#1f5fbf', weight: 1, fillOpacity: 0.05, interactive: false }).addTo(capa);
   for (const c of CAMARAS_PRUEBA) {
     const cerca = cercanas.some((x) => x.id === c.id);
     L.circleMarker([c.lat, c.lng], {
-      radius: cerca ? 7 : 5,
-      color: cerca ? '#1e8a4c' : '#5b6676',
+      radius: cerca ? 8 : 5,
+      color: cerca ? '#1b7f45' : '#4f5a69',
       weight: 2,
-      fillOpacity: cerca ? 0.9 : 0.4,
+      fillOpacity: cerca ? 0.9 : 0.35,
     }).bindTooltip(`${c.id} · ${c.nombre}`).addTo(capa);
   }
+  L.circleMarker([r.lat, r.lng], { radius: 11, color: '#1f5fbf', weight: 3, fillColor: '#1f5fbf', fillOpacity: 0.9 })
+    .bindTooltip('Lugar del reporte').addTo(capa);
+  const limites = L.latLng(r.lat, r.lng).toBounds(RADIO_CAMARAS_M * 2);
   setTimeout(() => {
     mapa.invalidateSize();
     mapa.fitBounds(limites, { padding: [10, 10], animate: false });
   }, 50);
 
-  const cerrado = r.estado !== 'pendiente';
-  $('botonConfirmar').disabled = cerrado;
-  $('botonDescartar').disabled = cerrado;
-  $('campoNota').disabled = cerrado;
+  // Decisión: si el caso ya está cerrado, se muestra quién/cuándo en vez de los botones.
+  $('cajaDecision').classList.toggle('oculto', cerrado);
+  $('impPendiente').textContent = cerrado ? '' : 'Estado: pendiente de revisión por un funcionario municipal.';
+  $('casoCerrado').classList.toggle('oculto', !cerrado);
+  if (cerrado) {
+    const ultima = [...(r.historial || [])].reverse()
+      .find((h) => h.accion === 'Infracción confirmada' || h.accion === 'Reporte descartado');
+    $('casoCerrado').innerHTML = `Caso cerrado: ${escaparHTML(ESTADOS[r.estado].toLowerCase())}<br>
+      <small>${escaparHTML(ultima ? formatoFecha(ultima.fecha) : '—')}</small><br>
+      Observación: ${escaparHTML(r.nota || 'sin observaciones')}`;
+  } else {
+    $('campoNota').value = '';
+  }
 
   $('detHistorial').innerHTML = (r.historial || []).slice().reverse().map((h) => `
     <li><b>${escaparHTML(h.accion)}</b><br>
@@ -161,52 +197,61 @@ $('detCamaras').addEventListener('click', (e) => {
   if (!b || !seleccionado) return;
   const r = obtenerReporte(seleccionado);
   const detalle = `${b.dataset.camara}, de ${formatoHora(r.fecha, -2)} a ${formatoHora(r.fecha, 2)}`;
+  const nota = $('campoNota').value;
   actualizarReporte(seleccionado, {}, { accion: 'Grabación solicitada', detalle });
   seleccionar(seleccionado);
+  $('campoNota').value = nota;
 });
 
 $('botonVerificar').addEventListener('click', async () => {
   const r = obtenerReporte(seleccionado);
-  const msg = $('msgVerificar');
   if (!r?.foto || !r.hash) return;
-  const actual = await huellaSHA256(r.foto);
-  if (actual === r.hash) {
-    msg.textContent = 'Integridad verificada: la foto es idéntica a la que envió el vecino.';
-    msg.className = 'mensaje ok';
-  } else {
-    msg.textContent = 'Alerta: la foto no coincide con su huella. Pudo ser modificada.';
-    msg.className = 'mensaje error';
-  }
-  actualizarReporte(seleccionado, {}, { accion: 'Integridad revisada', detalle: actual === r.hash ? 'La huella coincide' : 'La huella NO coincide' });
   const nota = $('campoNota').value;
+  const coincide = (await huellaSHA256(r.foto)) === r.hash;
+  actualizarReporte(seleccionado, {}, {
+    accion: 'Integridad revisada',
+    detalle: coincide ? 'La huella coincide' : 'La huella NO coincide',
+  });
   seleccionar(seleccionado);
   $('campoNota').value = nota;
-  msg.className = actual === r.hash ? 'mensaje ok' : 'mensaje error';
+  const msg = $('msgVerificar');
+  msg.textContent = coincide
+    ? 'Foto verificada: es idéntica a la que envió el vecino.'
+    : 'Alerta: la foto no coincide con su huella. Pudo ser modificada.';
+  msg.className = coincide ? 'mensaje ok' : 'mensaje error';
 });
 
 function decidir(nuevoEstado) {
   if (!seleccionado) return;
   const nota = $('campoNota').value.trim();
-  if (nuevoEstado === 'descartado' && nota.length < 5) {
-    alertaEnLinea('Para descartar, escribe el motivo en la observación.');
+  if (nota.length < 5) {
+    const msg = $('msgDecision');
+    msg.textContent = nuevoEstado === 'confirmado'
+      ? 'Escribe qué viste en la grabación antes de confirmar.'
+      : 'Escribe el motivo antes de descartar.';
+    msg.className = 'mensaje error';
+    $('campoNota').classList.add('campo-error');
+    $('campoNota').focus();
     return;
   }
+  $('campoNota').classList.remove('campo-error');
   actualizarReporte(seleccionado, { estado: nuevoEstado, nota }, {
     accion: nuevoEstado === 'confirmado' ? 'Infracción confirmada' : 'Reporte descartado',
-    detalle: nota || 'Sin observaciones',
+    detalle: nota,
   });
   seleccionar(seleccionado);
 }
 
-function alertaEnLinea(texto) {
-  const msg = $('msgVerificar');
-  msg.textContent = texto;
-  msg.className = 'mensaje error';
-  $('campoNota').focus();
-}
-
+$('campoNota').addEventListener('input', () => {
+  $('campoNota').classList.remove('campo-error');
+  $('msgDecision').className = 'mensaje oculto';
+});
 $('botonConfirmar').addEventListener('click', () => decidir('confirmado'));
 $('botonDescartar').addEventListener('click', () => decidir('descartado'));
+$('botonImprimir').addEventListener('click', () => {
+  mapa.invalidateSize();
+  window.print();
+});
 
 $('botonEjemplos').addEventListener('click', async () => {
   await prepararEjemplos();
@@ -215,7 +260,7 @@ $('botonEjemplos').addEventListener('click', async () => {
 });
 
 $('botonBorrar').addEventListener('click', () => {
-  if (!window.confirm('¿Borrar todos los reportes de este navegador?')) return;
+  if (!window.confirm('¿Borrar todos los reportes guardados en este navegador?')) return;
   borrarTodo();
   seleccionado = null;
   $('detalle').classList.add('oculto');
@@ -225,12 +270,14 @@ $('botonBorrar').addEventListener('click', () => {
 
 // ---------- Inicio ----------
 async function inicio() {
-  if (!localStorage.getItem(CLAVE_INICIO)) {
-    await prepararEjemplos();
-    localStorage.setItem(CLAVE_INICIO, 'si');
-  }
+  try {
+    if (!localStorage.getItem(CLAVE_INICIO)) {
+      await prepararEjemplos();
+      localStorage.setItem(CLAVE_INICIO, 'si');
+    }
+  } catch { /* sin almacenamiento */ }
   pintarLista();
-  const primero = listarReportes()[0];
+  const primero = reportesVisibles()[0] || listarReportes()[0];
   if (primero && !seleccionado) seleccionar(primero.id);
 }
 

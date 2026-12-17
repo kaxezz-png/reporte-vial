@@ -2,62 +2,76 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f5fbf">
+  <meta name="robots" content="noindex">
   <title>Panel municipal · Reporte Vial</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
   <header class="barra">
-    <div>
+    <img src="iconos/icono-192.png" alt="" class="logo" width="40" height="40">
+    <div class="barra-texto">
       <h1>Panel municipal</h1>
-      <p>Lo Barnechea · revisión de reportes ciudadanos</p>
+      <p>Lo Barnechea · revisión de reportes</p>
     </div>
-    <a href="index.html">App de reporte</a>
+    <button type="button" id="botonLetra" class="boton-letra" aria-pressed="false">Aa<span class="visualmente-oculto"> Letra grande</span></button>
   </header>
-  <div class="aviso">Prototipo: los datos se guardan en este navegador. Para ver tus reportes, abre el panel en el mismo dispositivo donde los hiciste. Las cámaras son de prueba y su ubicación es inventada.</div>
+  <div class="aviso">Prototipo: los datos se guardan en este navegador. Para ver tus reportes, abre el panel en el mismo dispositivo donde los hiciste. Las cámaras son de prueba y su ubicación es inventada. <a href="index.html">Volver a la app</a></div>
 
   <div class="panel">
-    <aside class="columna-lista">
+    <aside class="columna-lista" aria-label="Lista de reportes">
       <div class="contadores">
         <div class="contador"><b id="numPendientes">0</b><span>Pendientes</span></div>
         <div class="contador"><b id="numConfirmados">0</b><span>Confirmados</span></div>
         <div class="contador"><b id="numDescartados">0</b><span>Descartados</span></div>
       </div>
-      <div class="filtros" id="filtros">
-        <button data-filtro="todos" class="activo">Todos</button>
-        <button data-filtro="pendiente">Pendientes</button>
-        <button data-filtro="confirmado">Confirmados</button>
-        <button data-filtro="descartado">Descartados</button>
+      <div class="buscador">
+        <label for="campoBuscar" class="visualmente-oculto">Buscar por patente o número</label>
+        <input id="campoBuscar" type="text" placeholder="Buscar patente o n.º de reporte" autocomplete="off">
+      </div>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar por estado">
+        <button type="button" data-filtro="pendiente" class="activo">Pendientes</button>
+        <button type="button" data-filtro="confirmado">Confirmados</button>
+        <button type="button" data-filtro="descartado">Descartados</button>
+        <button type="button" data-filtro="todos">Todos</button>
       </div>
       <div id="listaReportes"></div>
-      <div class="fila-botones" style="margin-top:12px">
+      <div class="herramientas">
         <button type="button" id="botonEjemplos" class="boton">Recargar ejemplos</button>
         <button type="button" id="botonBorrar" class="boton rojo">Borrar todo</button>
       </div>
     </aside>
 
-    <section class="detalle">
+    <section class="detalle" aria-live="polite">
       <div id="sinSeleccion" class="tarjeta vacio">Elige un reporte de la lista para revisarlo.</div>
 
       <div id="detalle" class="oculto">
+        <div class="tarjeta solo-impresion">
+          <h2>Informe de reporte ciudadano · Municipalidad de Lo Barnechea (prototipo)</h2>
+          <p id="impFecha" class="ayuda"></p>
+        </div>
+
         <div class="tarjeta">
-          <h2 style="justify-content:space-between">
+          <h2 class="titulo-detalle">
             <span id="detId"></span>
             <span id="detEstado" class="etiqueta"></span>
           </h2>
           <div class="detalle-grilla">
+            <div id="mapaDetalle" class="mapa"></div>
             <div>
-              <div id="mapaDetalle" class="mapa"></div>
-            </div>
-            <div>
-              <div class="dato"><span>Fecha y hora</span><span id="detFecha"></span></div>
-              <div class="dato"><span>Lugar</span><span id="detCalle"></span></div>
-              <div class="dato"><span>Ubicación</span><span id="detPrecision"></span></div>
-              <div class="dato"><span>Infracción</span><span id="detTipo"></span></div>
-              <div class="dato"><span>Patente</span><span id="detPatente"></span></div>
-              <label>Descripción del vecino</label>
+              <dl class="datos">
+                <div class="dato"><dt>Fecha y hora</dt><dd id="detFecha"></dd></div>
+                <div class="dato"><dt>Lugar</dt><dd id="detCalle"></dd></div>
+                <div class="dato"><dt>Ubicación</dt><dd id="detPrecision"></dd></div>
+                <div class="dato"><dt>Infracción</dt><dd id="detTipo"></dd></div>
+                <div class="dato"><dt>Patente</dt><dd id="detPatente"></dd></div>
+              </dl>
+              <h3>Descripción del vecino</h3>
               <p id="detDescripcion" style="margin:0"></p>
             </div>
           </div>
@@ -66,31 +80,39 @@
         <div class="detalle-grilla">
           <div class="tarjeta">
             <h2>Evidencia</h2>
-            <img id="detFoto" class="vista-foto" alt="Foto del reporte">
+            <img id="detFoto" class="vista-foto" alt="Foto enviada por el vecino">
             <p id="detSinFoto" class="ayuda oculto">Reporte registrado a mano, sin foto.</p>
-            <label>Huella digital (SHA-256)</label>
-            <p id="detHuella" class="huella"></p>
-            <button type="button" id="botonVerificar" class="boton">Verificar integridad</button>
-            <div id="msgVerificar" class="mensaje oculto"></div>
+            <div id="cajaHuella">
+              <h3>Huella digital (SHA-256)</h3>
+              <p id="detHuella" class="huella"></p>
+            </div>
+            <button type="button" id="botonVerificar" class="boton no-imprimir" style="margin-top:10px">Verificar que la foto no fue modificada</button>
+            <div id="msgVerificar" class="mensaje oculto" role="status"></div>
           </div>
 
           <div class="tarjeta">
             <h2>Cámaras para contrastar</h2>
-            <p class="ayuda">Revisa la grabación dos minutos antes y después del hecho.</p>
+            <p class="ayuda">Revisa la grabación desde dos minutos antes hasta dos minutos después del hecho.</p>
             <ul id="detCamaras" class="lista-camaras"></ul>
           </div>
         </div>
 
         <div class="detalle-grilla">
-          <div class="tarjeta" id="cajaDecision">
+          <div class="tarjeta">
             <h2>Decisión del funcionario</h2>
-            <label for="campoNota">Observación</label>
-            <textarea id="campoNota" placeholder="Ej.: La grabación de CAM-01 confirma el cruce con luz roja."></textarea>
-            <div class="fila-botones" style="margin-top:10px">
-              <button type="button" id="botonConfirmar" class="boton verde">Confirmar infracción</button>
-              <button type="button" id="botonDescartar" class="boton rojo">Descartar</button>
+            <p id="impPendiente" class="solo-impresion"></p>
+            <div id="cajaDecision" class="no-imprimir">
+              <label for="campoNota">Observación <span class="suave">(obligatoria)</span></label>
+              <textarea id="campoNota" placeholder="Ej.: La grabación de CAM-01 confirma el cruce con luz roja."></textarea>
+              <div class="fila-botones" style="margin-top:10px">
+                <button type="button" id="botonConfirmar" class="boton verde">Confirmar infracción</button>
+                <button type="button" id="botonDescartar" class="boton rojo">Descartar</button>
+              </div>
+              <div id="msgDecision" class="mensaje oculto" role="alert"></div>
+              <p class="ayuda">Confirmar no cursa una multa: deja el caso listo para que el municipio decida si lo envía al Juzgado de Policía Local.</p>
             </div>
-            <p class="ayuda">Confirmar no cursa una multa: deja el caso listo para que el municipio decida si lo envía al Juzgado de Policía Local.</p>
+            <p id="casoCerrado" class="caso-cerrado oculto"></p>
+            <button type="button" id="botonImprimir" class="boton ancho no-imprimir" style="margin-top:12px">Imprimir o guardar como PDF</button>
           </div>
 
           <div class="tarjeta">

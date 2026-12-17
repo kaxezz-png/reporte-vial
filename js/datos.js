@@ -22,17 +22,20 @@ export const CAMARAS_PRUEBA = [
   { id: 'CAM-06', nombre: 'Av. La Dehesa, sector comercial', lat: -33.3645, lng: -70.5175, tipo: 'Semáforo (UOCT)' },
 ];
 
+// Cada tipo tiene un ícono para que sea fácil de reconocer de un vistazo.
 export const TIPOS_INFRACCION = [
-  'Pasar con luz roja',
-  'Exceso de velocidad',
-  'Adelantamiento indebido',
-  'Viraje indebido',
-  'Uso del celular al manejar',
-  'No respetar el paso de peatones',
-  'Estacionamiento prohibido',
-  'Conducción temeraria',
-  'Otra',
+  { texto: 'Pasar con luz roja', icono: '🚦' },
+  { texto: 'Exceso de velocidad', icono: '💨' },
+  { texto: 'Uso del celular al manejar', icono: '📱' },
+  { texto: 'No respetar el paso de peatones', icono: '🚶' },
+  { texto: 'Adelantamiento indebido', icono: '⚠️' },
+  { texto: 'Viraje indebido', icono: '↪️' },
+  { texto: 'Estacionamiento prohibido', icono: '🅿️' },
+  { texto: 'Conducción temeraria', icono: '🚗' },
+  { texto: 'Otra', icono: '❓' },
 ];
+
+export const SIN_PATENTE = 'Sin patente';
 
 // Imagen de relleno para los reportes de ejemplo (no es una foto real).
 function fotoEjemplo(texto) {

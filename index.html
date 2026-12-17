@@ -2,80 +2,138 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Reporta infracciones de tránsito en Lo Barnechea con foto, ubicación y hora.">
   <meta name="theme-color" content="#1f5fbf">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Reporte Vial">
   <title>Reporte Vial · Lo Barnechea</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
+  <a class="saltar" href="#formulario">Ir al formulario</a>
+
   <header class="barra">
-    <div>
+    <img src="iconos/icono-192.png" alt="" class="logo" width="40" height="40">
+    <div class="barra-texto">
       <h1>Reporte Vial</h1>
-      <p>Lo Barnechea · reporte de infracciones</p>
+      <p>Lo Barnechea</p>
     </div>
-    <a href="panel.html">Panel municipal</a>
+    <button type="button" id="botonLetra" class="boton-letra" aria-pressed="false">Aa<span class="visualmente-oculto"> Letra grande</span></button>
   </header>
-  <div class="aviso">Prototipo de demostración: los reportes se guardan solo en este navegador y no se envían a ninguna autoridad.</div>
+
+  <div class="aviso-seguridad" role="note">
+    <strong>Por tu seguridad:</strong> nunca uses el celular mientras manejas. Haz el reporte cuando estés detenido en un lugar seguro.
+  </div>
 
   <main class="contenedor">
+    <section id="intro" class="tarjeta intro oculto" aria-labelledby="tituloIntro">
+      <h2 id="tituloIntro">¿Cómo funciona?</h2>
+      <ol class="pasos-intro">
+        <li><span aria-hidden="true">📷</span> Saca una foto de lo que pasó.</li>
+        <li><span aria-hidden="true">📍</span> Marca dónde ocurrió.</li>
+        <li><span aria-hidden="true">✍️</span> Cuenta qué pasó y la patente.</li>
+      </ol>
+      <p>El municipio revisa cada reporte con sus cámaras de seguridad antes de tomar cualquier decisión.</p>
+      <button type="button" id="botonIntro" class="boton principal ancho">Entendido, empezar</button>
+    </section>
+
     <form id="formulario" novalidate>
-      <section class="tarjeta">
-        <h2><span class="paso">1</span> Foto de la infracción</h2>
-        <input id="campoFoto" type="file" accept="image/*" capture="environment" class="oculto">
-        <div class="fila-botones">
-          <button type="button" id="botonFoto" class="boton principal">Tomar o elegir foto</button>
-          <button type="button" id="botonQuitarFoto" class="boton rojo oculto">Quitar foto</button>
+      <section class="tarjeta" id="seccionFoto" aria-labelledby="tituloFoto">
+        <h2 id="tituloFoto"><span class="paso" aria-hidden="true">1</span> Saca una foto</h2>
+        <input id="campoCamara" type="file" accept="image/*" capture="environment" class="visualmente-oculto" tabindex="-1" aria-hidden="true">
+        <input id="campoGaleria" type="file" accept="image/*" class="visualmente-oculto" tabindex="-1" aria-hidden="true">
+        <div id="botonesFoto" class="fila-botones">
+          <button type="button" id="botonCamara" class="boton principal grande"><span aria-hidden="true">📷</span> Sacar foto</button>
+          <button type="button" id="botonGaleria" class="boton grande"><span aria-hidden="true">🖼️</span> Elegir de la galería</button>
         </div>
-        <img id="vistaFoto" class="vista-foto oculto" alt="Vista previa de la foto">
-        <p class="ayuda">Opcional: también puedes registrar la maniobra a mano, sin foto.</p>
+        <figure id="cajaFoto" class="caja-foto oculto">
+          <img id="vistaFoto" class="vista-foto" alt="Foto que vas a enviar">
+          <button type="button" id="botonQuitarFoto" class="boton rojo">Cambiar foto</button>
+        </figure>
+        <p class="ayuda">¿No alcanzaste a sacar foto? Puedes seguir igual y contar lo que pasó en el paso 3.</p>
+        <div id="mensajeFoto" class="mensaje oculto" role="alert"></div>
       </section>
 
-      <section class="tarjeta">
-        <h2><span class="paso">2</span> Ubicación y hora</h2>
-        <button type="button" id="botonGPS" class="boton ancho">Usar mi ubicación GPS</button>
-        <div id="mapaReporte" class="mapa"></div>
-        <p class="ayuda">Si el GPS falla, toca el mapa para marcar el lugar.</p>
-        <div class="dato"><span>Lugar</span><span id="textoCalle">Sin ubicación</span></div>
-        <div class="dato"><span>Precisión</span><span id="textoPrecision">—</span></div>
-        <div class="dato"><span>Hora</span><span id="textoHora">—</span></div>
-        <div id="cajaCamaras" class="oculto">
-          <label>Cámaras cercanas que podrían haberlo grabado</label>
-          <ul id="listaCamaras" class="lista-camaras"></ul>
-        </div>
+      <section class="tarjeta" id="seccionLugar" aria-labelledby="tituloLugar">
+        <h2 id="tituloLugar"><span class="paso" aria-hidden="true">2</span> ¿Dónde pasó?</h2>
+        <button type="button" id="botonGPS" class="boton principal grande ancho"><span aria-hidden="true">📍</span> Usar mi ubicación</button>
+        <div id="mapaReporte" class="mapa" role="application" aria-label="Mapa: toca para marcar el lugar"></div>
+        <p class="ayuda">También puedes <strong>tocar el mapa</strong> para marcar o corregir el lugar.</p>
+        <dl class="datos">
+          <div class="dato"><dt>Lugar</dt><dd id="textoCalle">Todavía sin marcar</dd></div>
+          <div class="dato"><dt>Hora</dt><dd id="textoHora">—</dd></div>
+        </dl>
+        <p id="textoCamaras" class="mensaje info oculto"></p>
+        <div id="mensajeLugar" class="mensaje oculto" role="alert"></div>
       </section>
 
-      <section class="tarjeta">
-        <h2><span class="paso">3</span> ¿Qué pasó?</h2>
-        <label for="campoTipo">Tipo de infracción</label>
-        <select id="campoTipo" required></select>
+      <section class="tarjeta" id="seccionQue" aria-labelledby="tituloQue">
+        <h2 id="tituloQue"><span class="paso" aria-hidden="true">3</span> ¿Qué pasó?</h2>
+        <fieldset class="grupo-tipos">
+          <legend>Elige lo que viste</legend>
+          <div id="listaTipos" class="tipos"></div>
+        </fieldset>
 
         <label for="campoPatente">Patente del vehículo</label>
-        <input id="campoPatente" type="text" class="patente" placeholder="BBCC-12" maxlength="8" autocomplete="off">
-        <p class="ayuda">Formato nuevo (BBCC-12) o antiguo (AB-1234).</p>
+        <input id="campoPatente" type="text" class="patente" placeholder="BBCC-12" maxlength="7"
+               autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"
+               aria-describedby="ayudaPatente">
+        <p id="ayudaPatente" class="ayuda">Autos: BBCC-12 o AB-1234 · Motos: BBC-12 o AB-123</p>
+        <label class="casilla">
+          <input type="checkbox" id="sinPatente"> No alcancé a ver la patente
+        </label>
 
-        <label for="campoDescripcion">Descripción breve</label>
+        <label for="campoDescripcion">Cuéntalo en pocas palabras <span id="textoOpcional" class="suave">(opcional si hay foto)</span></label>
         <textarea id="campoDescripcion" maxlength="400" placeholder="Ej.: Auto blanco cruzó con luz roja frente al colegio."></textarea>
+        <div id="mensajeQue" class="mensaje oculto" role="alert"></div>
       </section>
 
-      <button type="submit" id="botonEnviar" class="boton principal ancho">Enviar reporte</button>
-      <div id="mensaje" class="mensaje oculto"></div>
+      <section class="tarjeta" aria-labelledby="tituloRevisar">
+        <h2 id="tituloRevisar">Antes de enviar</h2>
+        <ul id="checklist" class="checklist" aria-live="polite">
+          <li data-item="evidencia">Foto o descripción</li>
+          <li data-item="lugar">Lugar</li>
+          <li data-item="tipo">Qué pasó</li>
+          <li data-item="patente">Patente</li>
+        </ul>
+        <button type="submit" id="botonEnviar" class="boton principal grande ancho">Enviar reporte</button>
+        <div id="mensaje" class="mensaje oculto" role="alert"></div>
+        <p class="ayuda centrado">Tu reporte solo lo ve el municipio. No se publica.</p>
+      </section>
     </form>
 
-    <section id="confirmacion" class="tarjeta oculto">
-      <h2>Reporte registrado</h2>
-      <div class="dato"><span>N.º de reporte</span><span id="confId"></span></div>
-      <div class="dato"><span>Fecha y hora</span><span id="confFecha"></span></div>
-      <div class="dato"><span>Cámaras cercanas</span><span id="confCamaras"></span></div>
-      <label>Huella digital de la foto (SHA-256)</label>
-      <p id="confHuella" class="huella"></p>
-      <p class="ayuda">La huella permite comprobar que la foto no fue modificada después del envío.</p>
-      <div class="fila-botones">
-        <a href="panel.html" class="boton principal">Ver en el panel</a>
-        <button type="button" id="botonOtro" class="boton">Hacer otro reporte</button>
-      </div>
+    <section id="confirmacion" class="tarjeta oculto" aria-labelledby="tituloGracias" tabindex="-1">
+      <div class="icono-exito" aria-hidden="true">✓</div>
+      <h2 id="tituloGracias" class="centrado">¡Gracias! Tu reporte fue registrado</h2>
+      <p class="centrado">Número de reporte:<br><strong id="confId" class="numero-reporte"></strong></p>
+      <h3>¿Qué pasa ahora?</h3>
+      <ol class="pasos-intro">
+        <li>Un funcionario municipal revisa tu reporte.</li>
+        <li>Lo compara con las cámaras de seguridad cercanas.</li>
+        <li>Si se confirma, el municipio decide si lo envía al Juzgado de Policía Local.</li>
+      </ol>
+      <details class="detalle-tecnico">
+        <summary>Ver detalle técnico</summary>
+        <div class="dato"><span>Fecha y hora</span><span id="confFecha"></span></div>
+        <div class="dato"><span>Cámaras cercanas</span><span id="confCamaras"></span></div>
+        <p class="ayuda">Huella digital de la foto (SHA-256). Sirve para comprobar que nadie la modificó después del envío:</p>
+        <p id="confHuella" class="huella"></p>
+      </details>
+      <button type="button" id="botonOtro" class="boton principal grande ancho">Hacer otro reporte</button>
     </section>
   </main>
+
+  <footer class="pie">
+    <p>Prototipo de demostración. Los reportes se guardan solo en este dispositivo y no se envían a ninguna autoridad.</p>
+    <a href="panel.html">Acceso municipal</a>
+  </footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script type="module" src="js/app.js"></script>

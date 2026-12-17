@@ -19,7 +19,7 @@ function guardarTodo(lista) {
   try {
     localStorage.setItem(CLAVE, JSON.stringify(lista));
   } catch (e) {
-    throw new Error('No queda espacio en el navegador. Borra reportes antiguos desde el panel.');
+    throw new Error('Este dispositivo no tiene espacio para más reportes de prueba. Bórralos desde «Acceso municipal» → «Borrar todo».');
   }
 }
 
