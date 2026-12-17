@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f5fbf">
+  <title>Panel municipal · Reporte Vial</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <div>
+      <h1>Panel municipal</h1>
+      <p>Lo Barnechea · revisión de reportes ciudadanos</p>
+    </div>
+    <a href="index.html">App de reporte</a>
+  </header>
+  <div class="aviso">Prototipo: los datos se guardan en este navegador. Para ver tus reportes, abre el panel en el mismo dispositivo donde los hiciste. Las cámaras son de prueba y su ubicación es inventada.</div>
+
+  <div class="panel">
+    <aside class="columna-lista">
+      <div class="contadores">
+        <div class="contador"><b id="numPendientes">0</b><span>Pendientes</span></div>
+        <div class="contador"><b id="numConfirmados">0</b><span>Confirmados</span></div>
+        <div class="contador"><b id="numDescartados">0</b><span>Descartados</span></div>
+      </div>
+      <div class="filtros" id="filtros">
+        <button data-filtro="todos" class="activo">Todos</button>
+        <button data-filtro="pendiente">Pendientes</button>
+        <button data-filtro="confirmado">Confirmados</button>
+        <button data-filtro="descartado">Descartados</button>
+      </div>
+      <div id="listaReportes"></div>
+      <div class="fila-botones" style="margin-top:12px">
+        <button type="button" id="botonEjemplos" class="boton">Recargar ejemplos</button>
+        <button type="button" id="botonBorrar" class="boton rojo">Borrar todo</button>
+      </div>
+    </aside>
+
+    <section class="detalle">
+      <div id="sinSeleccion" class="tarjeta vacio">Elige un reporte de la lista para revisarlo.</div>
+
+      <div id="detalle" class="oculto">
+        <div class="tarjeta">
+          <h2 style="justify-content:space-between">
+            <span id="detId"></span>
+            <span id="detEstado" class="etiqueta"></span>
+          </h2>
+          <div class="detalle-grilla">
+            <div>
+              <div id="mapaDetalle" class="mapa"></div>
+            </div>
+            <div>
+              <div class="dato"><span>Fecha y hora</span><span id="detFecha"></span></div>
+              <div class="dato"><span>Lugar</span><span id="detCalle"></span></div>
+              <div class="dato"><span>Ubicación</span><span id="detPrecision"></span></div>
+              <div class="dato"><span>Infracción</span><span id="detTipo"></span></div>
+              <div class="dato"><span>Patente</span><span id="detPatente"></span></div>
+              <label>Descripción del vecino</label>
+              <p id="detDescripcion" style="margin:0"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="detalle-grilla">
+          <div class="tarjeta">
+            <h2>Evidencia</h2>
+            <img id="detFoto" class="vista-foto" alt="Foto del reporte">
+            <p id="detSinFoto" class="ayuda oculto">Reporte registrado a mano, sin foto.</p>
+            <label>Huella digital (SHA-256)</label>
+            <p id="detHuella" class="huella"></p>
+            <button type="button" id="botonVerificar" class="boton">Verificar integridad</button>
+            <div id="msgVerificar" class="mensaje oculto"></div>
+          </div>
+
+          <div class="tarjeta">
+            <h2>Cámaras para contrastar</h2>
+            <p class="ayuda">Revisa la grabación dos minutos antes y después del hecho.</p>
+            <ul id="detCamaras" class="lista-camaras"></ul>
+          </div>
+        </div>
+
+        <div class="detalle-grilla">
+          <div class="tarjeta" id="cajaDecision">
+            <h2>Decisión del funcionario</h2>
+            <label for="campoNota">Observación</label>
+            <textarea id="campoNota" placeholder="Ej.: La grabación de CAM-01 confirma el cruce con luz roja."></textarea>
+            <div class="fila-botones" style="margin-top:10px">
+              <button type="button" id="botonConfirmar" class="boton verde">Confirmar infracción</button>
+              <button type="button" id="botonDescartar" class="boton rojo">Descartar</button>
+            </div>
+            <p class="ayuda">Confirmar no cursa una multa: deja el caso listo para que el municipio decida si lo envía al Juzgado de Policía Local.</p>
+          </div>
+
+          <div class="tarjeta">
+            <h2>Historial (auditoría)</h2>
+            <ul id="detHistorial" class="historial"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/panel.js"></script>
+</body>
+</html>

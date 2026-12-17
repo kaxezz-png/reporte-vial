@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f5fbf">
+  <title>Reporte Vial · Lo Barnechea</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <div>
+      <h1>Reporte Vial</h1>
+      <p>Lo Barnechea · reporte de infracciones</p>
+    </div>
+    <a href="panel.html">Panel municipal</a>
+  </header>
+  <div class="aviso">Prototipo de demostración: los reportes se guardan solo en este navegador y no se envían a ninguna autoridad.</div>
+
+  <main class="contenedor">
+    <form id="formulario" novalidate>
+      <section class="tarjeta">
+        <h2><span class="paso">1</span> Foto de la infracción</h2>
+        <input id="campoFoto" type="file" accept="image/*" capture="environment" class="oculto">
+        <div class="fila-botones">
+          <button type="button" id="botonFoto" class="boton principal">Tomar o elegir foto</button>
+          <button type="button" id="botonQuitarFoto" class="boton rojo oculto">Quitar foto</button>
+        </div>
+        <img id="vistaFoto" class="vista-foto oculto" alt="Vista previa de la foto">
+        <p class="ayuda">Opcional: también puedes registrar la maniobra a mano, sin foto.</p>
+      </section>
+
+      <section class="tarjeta">
+        <h2><span class="paso">2</span> Ubicación y hora</h2>
+        <button type="button" id="botonGPS" class="boton ancho">Usar mi ubicación GPS</button>
+        <div id="mapaReporte" class="mapa"></div>
+        <p class="ayuda">Si el GPS falla, toca el mapa para marcar el lugar.</p>
+        <div class="dato"><span>Lugar</span><span id="textoCalle">Sin ubicación</span></div>
+        <div class="dato"><span>Precisión</span><span id="textoPrecision">—</span></div>
+        <div class="dato"><span>Hora</span><span id="textoHora">—</span></div>
+        <div id="cajaCamaras" class="oculto">
+          <label>Cámaras cercanas que podrían haberlo grabado</label>
+          <ul id="listaCamaras" class="lista-camaras"></ul>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <h2><span class="paso">3</span> ¿Qué pasó?</h2>
+        <label for="campoTipo">Tipo de infracción</label>
+        <select id="campoTipo" required></select>
+
+        <label for="campoPatente">Patente del vehículo</label>
+        <input id="campoPatente" type="text" class="patente" placeholder="BBCC-12" maxlength="8" autocomplete="off">
+        <p class="ayuda">Formato nuevo (BBCC-12) o antiguo (AB-1234).</p>
+
+        <label for="campoDescripcion">Descripción breve</label>
+        <textarea id="campoDescripcion" maxlength="400" placeholder="Ej.: Auto blanco cruzó con luz roja frente al colegio."></textarea>
+      </section>
+
+      <button type="submit" id="botonEnviar" class="boton principal ancho">Enviar reporte</button>
+      <div id="mensaje" class="mensaje oculto"></div>
+    </form>
+
+    <section id="confirmacion" class="tarjeta oculto">
+      <h2>Reporte registrado</h2>
+      <div class="dato"><span>N.º de reporte</span><span id="confId"></span></div>
+      <div class="dato"><span>Fecha y hora</span><span id="confFecha"></span></div>
+      <div class="dato"><span>Cámaras cercanas</span><span id="confCamaras"></span></div>
+      <label>Huella digital de la foto (SHA-256)</label>
+      <p id="confHuella" class="huella"></p>
+      <p class="ayuda">La huella permite comprobar que la foto no fue modificada después del envío.</p>
+      <div class="fila-botones">
+        <a href="panel.html" class="boton principal">Ver en el panel</a>
+        <button type="button" id="botonOtro" class="boton">Hacer otro reporte</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
