@@ -3,7 +3,7 @@
 // Estrategia "primero la red": si hay internet, siempre se usa la versión más nueva;
 // si no hay, se usa la copia guardada. Así las actualizaciones llegan de inmediato.
 
-const VERSION = 'reporte-vial-v0.5.0';
+const VERSION = 'reporte-vial-v0.7.0';
 const ARCHIVOS = [
   './',
   './index.html',

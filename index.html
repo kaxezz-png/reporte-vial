@@ -35,6 +35,23 @@
   <main class="contenedor">
     <a id="enlaceMisReportes" href="mis-reportes.html" class="boton ancho oculto" style="margin-bottom:14px"><span aria-hidden="true">📋</span> Mis reportes (<span id="numMisReportes">0</span>)</a>
 
+    <section id="tarjetaInstalar" class="tarjeta instalar oculto" aria-labelledby="tituloInstalar">
+      <h2 id="tituloInstalar"><span aria-hidden="true">📲</span> Instala la app</h2>
+      <div id="instalarAndroid" class="oculto">
+        <p>Tenla en tu teléfono como cualquier app, con su ícono y sin abrir el navegador.</p>
+        <a id="botonDescargarApk" class="boton principal grande ancho" href="https://github.com/kaxezz-png/reporte-vial/releases/latest/download/reporte-vial.apk">Descargar app para Android</a>
+        <p class="ayuda">Gratis · pesa cerca de 1 MB. Si el teléfono avisa que el archivo podría ser dañino, toca «Descargar de todas formas»: es el aviso normal para apps que no vienen de Google Play.</p>
+      </div>
+      <div id="instalarIphone" class="oculto">
+        <p>En iPhone, agrégala a tu pantalla de inicio:</p>
+        <ol class="pasos-intro">
+          <li>Toca el botón <strong>Compartir</strong> de Safari (el cuadrado con una flecha).</li>
+          <li>Elige <strong>Agregar a pantalla de inicio</strong>.</li>
+        </ol>
+      </div>
+      <button type="button" id="botonAhoraNo" class="boton ancho">Ahora no</button>
+    </section>
+
     <section id="intro" class="tarjeta intro oculto" aria-labelledby="tituloIntro">
       <h2 id="tituloIntro">¿Cómo funciona?</h2>
       <ol class="pasos-intro">
@@ -138,6 +155,7 @@
 
   <footer class="pie">
     <p>Prototipo de demostración. Los reportes se guardan solo en este dispositivo y no se envían a ninguna autoridad.</p>
+    <p id="versionApp" class="numero-chico"></p>
     <a href="mis-reportes.html">Mis reportes</a> · <a href="panel.html">Acceso municipal</a>
   </footer>
 

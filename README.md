@@ -15,6 +15,10 @@ Es una app web: se abre desde el navegador en Android, iPhone o computador, sin 
 
 ## App Android (APK)
 
+Quien abre la página desde un teléfono Android ve el botón **Descargar app para Android**, que siempre entrega la última versión publicada:
+
+https://github.com/kaxezz-png/reporte-vial/releases/latest/download/reporte-vial.apk
+
 La misma app también se compila como app Android con [Capacitor](https://capacitorjs.com/), igual que se reparte Nexo TCG: se descarga `reporte-vial.apk` desde los releases de GitHub y se instala en el teléfono.
 
 Para compilarla en Windows (requiere Node 24 o superior y Android Studio):

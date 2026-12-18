@@ -3,6 +3,6 @@
   "appName": "Reporte Vial",
   "webDir": "www",
   "android": {
-    "appendUserAgent": "ReporteVial/0.6 (github.com/kaxezz-png/reporte-vial)"
+    "appendUserAgent": "ReporteVial/0.7 (github.com/kaxezz-png/reporte-vial)"
   }
 }

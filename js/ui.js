@@ -1,4 +1,6 @@
-// Funciones comunes a la app y al panel: letra grande y modo app (PWA).
+// Funciones comunes a la app y al panel: letra grande, versión y modo app.
+
+export const VERSION = '0.7.0';
 
 const CLAVE_LETRA = 'reporte-vial.letra-grande';
 
@@ -24,4 +26,16 @@ export function registrarServiceWorker() {
   if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('./sw.js').catch(() => { /* la app funciona igual sin él */ });
   }
+}
+
+// ¿Dónde se está usando? Sirve para mostrar u ocultar la tarjeta "Instala la app".
+export function dondeSeUsa() {
+  const ua = navigator.userAgent;
+  // Dentro del APK: Capacitor existe y además agregamos "ReporteVial/" al User-Agent.
+  if (window.Capacitor?.isNativePlatform?.() || /ReporteVial\//.test(ua)) return 'app-android';
+  // Ya instalada desde el navegador (pantalla de inicio).
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) return 'instalada';
+  if (/Android/i.test(ua)) return 'android';
+  if (/iPhone|iPad|iPod/.test(ua)) return 'iphone';
+  return 'computador';
 }

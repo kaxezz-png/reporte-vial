@@ -104,6 +104,9 @@ main.contenedor { max-width: 560px; margin: 0 auto; padding: 14px; }
 .ayuda { color: var(--suave); font-size: 0.92rem; margin: 8px 0 0; }
 
 .intro { border: 2px solid var(--azul); background: var(--azul-claro); }
+.instalar { border: 2px solid var(--verde); background: var(--verde-claro); }
+.instalar p { margin: 0 0 10px; }
+.instalar #botonAhoraNo { margin-top: 10px; }
 .pasos-intro { padding-left: 0; list-style: none; margin: 0 0 10px; counter-reset: paso; }
 .pasos-intro li { padding: 6px 0; display: flex; gap: 10px; align-items: baseline; }
 ol.pasos-intro li::before {

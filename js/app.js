@@ -6,7 +6,7 @@ import {
   normalizarPatente, formatearPatente, fechaAmigable, formatoFecha, escaparHTML,
 } from './util.js';
 import { guardarReporte, nuevoId, listarReportes } from './almacen.js';
-import { iniciarLetraGrande, registrarServiceWorker } from './ui.js';
+import { iniciarLetraGrande, registrarServiceWorker, dondeSeUsa, VERSION } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const CLAVE_INTRO = 'reporte-vial.intro-vista';
@@ -29,6 +29,23 @@ function actualizarMisReportes() {
   $('enlaceMisReportes').classList.toggle('oculto', n === 0);
 }
 actualizarMisReportes();
+
+// ---------- Tarjeta "Instala la app" ----------
+// Android: botón de descarga del APK. iPhone: cómo agregarla a la pantalla de inicio.
+// Dentro de la app instalada o en el computador no se muestra.
+const CLAVE_INSTALAR = 'reporte-vial.instalar-oculto';
+const lugar = dondeSeUsa();
+$('versionApp').textContent = `Versión ${VERSION}${lugar === 'app-android' ? ' · app Android' : ''}`;
+let instalarOculto = false;
+try { instalarOculto = localStorage.getItem(CLAVE_INSTALAR) === 'si'; } catch { /* sin almacenamiento */ }
+if (!instalarOculto && (lugar === 'android' || lugar === 'iphone')) {
+  $('tarjetaInstalar').classList.remove('oculto');
+  $(lugar === 'android' ? 'instalarAndroid' : 'instalarIphone').classList.remove('oculto');
+}
+$('botonAhoraNo').addEventListener('click', () => {
+  $('tarjetaInstalar').classList.add('oculto');
+  try { localStorage.setItem(CLAVE_INSTALAR, 'si'); } catch { /* sin almacenamiento */ }
+});
 
 // ---------- Introducción (solo la primera vez) ----------
 try {
