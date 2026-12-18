@@ -1,0 +1,9 @@
+# Generado al compilar la app Android (scripts/compilar-apk.ps1)
+node_modules/
+www/
+android/
+package-lock.json
+
+# Nunca subir llaves de firma
+*.jks
+*.keystore

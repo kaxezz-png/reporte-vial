@@ -5,7 +5,7 @@ import {
   camarasCercanas, comprimirFoto, huellaSHA256, nombreDeCalle,
   normalizarPatente, formatearPatente, fechaAmigable, formatoFecha, escaparHTML,
 } from './util.js';
-import { guardarReporte, nuevoId } from './almacen.js';
+import { guardarReporte, nuevoId, listarReportes } from './almacen.js';
 import { iniciarLetraGrande, registrarServiceWorker } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +21,14 @@ const estado = {
 
 iniciarLetraGrande($('botonLetra'));
 registrarServiceWorker();
+
+// ---------- Acceso a "Mis reportes" ----------
+function actualizarMisReportes() {
+  const n = listarReportes().filter((r) => !r.ejemplo).length;
+  $('numMisReportes').textContent = n;
+  $('enlaceMisReportes').classList.toggle('oculto', n === 0);
+}
+actualizarMisReportes();
 
 // ---------- Introducción (solo la primera vez) ----------
 try {
@@ -261,6 +269,7 @@ $('formulario').addEventListener('submit', async (e) => {
       }],
     };
     guardarReporte(reporte);
+    actualizarMisReportes();
     mostrarConfirmacion(reporte);
   } catch (err) {
     aviso('mensaje', err.message, 'error');

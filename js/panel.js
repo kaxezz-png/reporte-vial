@@ -4,6 +4,7 @@ import { COMUNA, CAMARAS_PRUEBA, RADIO_CAMARAS_M, SIN_PATENTE } from './datos.js
 import { camarasCercanas, huellaSHA256, formatoFecha, formatoHora, tiempoRelativo, escaparHTML } from './util.js';
 import { listarReportes, obtenerReporte, actualizarReporte, cargarEjemplos, borrarTodo } from './almacen.js';
 import { iniciarLetraGrande, registrarServiceWorker } from './ui.js';
+import { seguimiento } from './seguimiento.js';
 
 const $ = (id) => document.getElementById(id);
 const CLAVE_INICIO = 'reporte-vial.inicializado';
@@ -191,6 +192,11 @@ function seleccionar(id) {
   } else {
     $('campoNota').value = '';
   }
+
+  // Lo que ve el vecino en "Mis reportes" (sin las notas internas).
+  $('detVistaVecino').textContent = r.ejemplo
+    ? 'Reporte de ejemplo: no tiene un vecino que lo siga.'
+    : `Así lo ve el vecino: ${seguimiento(r).resumen}.`;
 
   $('detHistorial').innerHTML = (r.historial || []).slice().reverse().map((h) => `
     <li><b>${escaparHTML(h.accion)}</b><br>

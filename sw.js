@@ -3,11 +3,12 @@
 // Estrategia "primero la red": si hay internet, siempre se usa la versión más nueva;
 // si no hay, se usa la copia guardada. Así las actualizaciones llegan de inmediato.
 
-const VERSION = 'reporte-vial-v0.4.0';
+const VERSION = 'reporte-vial-v0.5.0';
 const ARCHIVOS = [
   './',
   './index.html',
   './panel.html',
+  './mis-reportes.html',
   './manifest.webmanifest',
   './css/estilos.css',
   './js/app.js',
@@ -16,6 +17,8 @@ const ARCHIVOS = [
   './js/datos.js',
   './js/util.js',
   './js/ui.js',
+  './js/seguimiento.js',
+  './js/mis-reportes.js',
   './vendor/leaflet/leaflet.js',
   './vendor/leaflet/leaflet.css',
   './iconos/icono-192.png',

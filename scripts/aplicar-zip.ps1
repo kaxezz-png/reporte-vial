@@ -38,9 +38,8 @@ $origen = $raiz.DirectoryName
 # 3. Detectar archivos del repositorio que ya no vienen en la versión nueva
 $nuevos = Get-ChildItem $origen -Recurse -File -Force |
   ForEach-Object { $_.FullName.Substring($origen.Length + 1) }
-$actuales = Get-ChildItem $Repo -Recurse -File -Force |
-  Where-Object { $_.FullName -notlike "$Repo\.git\*" } |
-  ForEach-Object { $_.FullName.Substring($Repo.Length + 1) }
+# Solo los archivos que Git sigue: así nunca ofrece borrar node_modules, www ni android.
+$actuales = @(git -C $Repo ls-files) | ForEach-Object { $_ -replace '/', '\' }
 $sobrantes = @($actuales | Where-Object { $nuevos -notcontains $_ })
 
 # 4. Copiar la versión nueva sobre el repositorio

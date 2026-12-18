@@ -33,6 +33,8 @@
   </div>
 
   <main class="contenedor">
+    <a id="enlaceMisReportes" href="mis-reportes.html" class="boton ancho oculto" style="margin-bottom:14px"><span aria-hidden="true">📋</span> Mis reportes (<span id="numMisReportes">0</span>)</a>
+
     <section id="intro" class="tarjeta intro oculto" aria-labelledby="tituloIntro">
       <h2 id="tituloIntro">¿Cómo funciona?</h2>
       <ol class="pasos-intro">
@@ -121,6 +123,7 @@
         <li>Lo compara con las cámaras de seguridad cercanas.</li>
         <li>Si se confirma, el municipio decide si lo envía al Juzgado de Policía Local.</li>
       </ol>
+      <a href="mis-reportes.html" class="boton grande ancho" style="margin-bottom:10px"><span aria-hidden="true">📋</span> Ver en qué va mi reporte</a>
       <details class="detalle-tecnico">
         <summary>Ver detalle técnico</summary>
         <div class="dato"><span>Fecha y hora</span><span id="confFecha"></span></div>
@@ -135,7 +138,7 @@
 
   <footer class="pie">
     <p>Prototipo de demostración. Los reportes se guardan solo en este dispositivo y no se envían a ninguna autoridad.</p>
-    <a href="panel.html">Acceso municipal</a>
+    <a href="mis-reportes.html">Mis reportes</a> · <a href="panel.html">Acceso municipal</a>
   </footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>

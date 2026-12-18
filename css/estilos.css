@@ -237,6 +237,35 @@ html.letra-grande .checklist { grid-template-columns: minmax(0, 1fr); }
 .etiqueta.descartado { background: #eceff3; color: #414b58; }
 .etiqueta.ejemplo { background: var(--azul-claro); color: #173f7a; }
 
+/* ---------- Mis reportes: línea de tiempo ---------- */
+.reporte-vecino .cabecera-reporte { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.reporte-vecino h2 { margin: 0 0 4px; }
+.etiqueta.revision { background: var(--azul-claro); color: #173f7a; }
+.linea-tiempo { list-style: none; margin: 14px 0 6px; padding: 0 0 0 4px; }
+.linea-tiempo li {
+  position: relative; padding: 0 0 16px 34px; display: flex; flex-direction: column; color: var(--suave);
+}
+.linea-tiempo li::before {
+  content: ""; position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--borde); background: var(--blanco); box-sizing: border-box;
+}
+.linea-tiempo li::after {
+  content: ""; position: absolute; left: 9px; top: 24px; bottom: 0; width: 2px; background: var(--borde);
+}
+.linea-tiempo li:last-child { padding-bottom: 0; }
+.linea-tiempo li:last-child::after { display: none; }
+.linea-tiempo li b { color: var(--texto); }
+.linea-tiempo li small { font-size: 0.85rem; }
+.linea-tiempo li.hecho::before {
+  content: "✓"; border-color: var(--verde); background: var(--verde); color: var(--blanco);
+  display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700;
+}
+.linea-tiempo li.hecho::after { background: var(--verde); }
+.linea-tiempo li.hecho.neutro::before { border-color: #6b7685; background: #6b7685; content: "•"; }
+.linea-tiempo li.actual::before { border-color: var(--azul); border-width: 6px; }
+.linea-tiempo li.actual b { color: var(--azul); }
+.numero-chico { font-size: 0.8rem; margin-top: 10px; }
+
 /* ==========================================================
    Panel municipal
    ========================================================== */

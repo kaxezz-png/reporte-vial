@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f5fbf">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Reporte Vial">
+  <title>Mis reportes · Reporte Vial</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <img src="iconos/icono-192.png" alt="" class="logo" width="40" height="40">
+    <div class="barra-texto">
+      <h1>Mis reportes</h1>
+      <p>Revisa en qué va cada uno</p>
+    </div>
+    <button type="button" id="botonLetra" class="boton-letra" aria-pressed="false">Aa<span class="visualmente-oculto"> Letra grande</span></button>
+  </header>
+
+  <main class="contenedor">
+    <a href="index.html" class="boton principal grande ancho" style="margin-bottom:14px"><span aria-hidden="true">＋</span> Hacer un reporte nuevo</a>
+    <div id="listaMisReportes" aria-live="polite"></div>
+    <p class="ayuda centrado">En esta versión de prueba, el seguimiento funciona en el mismo dispositivo donde hiciste el reporte.</p>
+  </main>
+
+  <footer class="pie">
+    <p>Prototipo de demostración. Los reportes se guardan solo en este dispositivo y no se envían a ninguna autoridad.</p>
+    <a href="index.html">Volver a la app</a>
+  </footer>
+
+  <script type="module" src="js/mis-reportes.js"></script>
+</body>
+</html>

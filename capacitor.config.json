@@ -1,0 +1,8 @@
+{
+  "appId": "cl.reportevial.app",
+  "appName": "Reporte Vial",
+  "webDir": "www",
+  "android": {
+    "appendUserAgent": "ReporteVial/0.6 (github.com/kaxezz-png/reporte-vial)"
+  }
+}
